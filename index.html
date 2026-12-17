@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101116"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<title>Snap Settings Demo</title>
+<style>
+:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;background:#101116;color:#f5f5f7}
+*{box-sizing:border-box}body{margin:0;padding:24px 18px 50px;max-width:650px;margin:auto}
+h1{font-size:28px;margin:12px 0 4px}.sub{color:#9da0aa;margin:0 0 24px}
+.card{background:#1b1d25;border:1px solid #343743;border-radius:18px;padding:18px;margin:14px 0}
+label{display:block;color:#c7c9d1;font-size:14px;margin:12px 0 7px}
+input{width:100%;padding:13px;border-radius:11px;border:1px solid #454957;background:#101116;color:white;font-size:16px}
+button{border:0;border-radius:12px;padding:13px 16px;background:#7657df;color:white;font-size:16px;font-weight:650}
+button.secondary{background:#343744}button.danger{background:#873d4b}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.actions button{flex:1}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #343743}
+small,.muted{color:#a3a6b0}.counter{font-size:34px;font-weight:750;margin:8px 0}
+.note{font-size:13px;line-height:1.45;color:#aeb1bd}
+</style></head>
+<body>
+<h1>Snap Settings</h1><p class="sub">Local interface demo</p>
+<section class="card">
+<h2>Nicknames</h2>
+<label for="nick">Add a nickname</label><input id="nick" placeholder="Enter a nickname">
+<div class="actions"><button id="add">Add nickname</button><button class="secondary" id="clearNames">Clear list</button></div>
+<div id="names" class="muted" style="margin-top:12px">No nicknames added.</div>
+</section>
+<section class="card">
+<h2>Demo settings</h2>
+<label for="delay">Delay (seconds)</label><input id="delay" type="number" min="1" value="5">
+<label for="loops">Demo cycles</label><input id="loops" type="number" min="1" value="10">
+<p class="note">These controls only change this on-device demonstration. They do not connect to Snapchat, access accounts, send messages, or automate actions in other apps.</p>
+<div class="actions"><button id="start">Start demo</button><button id="stop" class="danger">Stop</button><button id="reset" class="secondary">Reset</button></div>
+<div class="counter" id="count">0</div><small id="status">Stopped</small>
+</section>
+<section class="card">
+<h2>Activity</h2><div class="row"><span>Mode</span><strong>Local simulation</strong></div>
+<div class="row"><span>Account connection</span><strong>None</strong></div>
+<div class="row"><span>Messages sent</span><strong>0</strong></div>
+</section>
+<script>
+let n=0, timer=null, names=[];
+const count=document.querySelector('#count'),status=document.querySelector('#status');
+function render(){document.querySelector('#names').textContent=names.length?names.join(' · '):'No nicknames added.'}
+document.querySelector('#add').onclick=()=>{let v=document.querySelector('#nick').value.trim();if(v&&!names.includes(v)){names.push(v);render();document.querySelector('#nick').value=''}};
+document.querySelector('#clearNames').onclick=()=>{names=[];render()};
+document.querySelector('#start').onclick=()=>{if(timer)return;let max=Math.max(1,Number(document.querySelector('#loops').value)||1),delay=Math.max(1,Number(document.querySelector('#delay').value)||1);status.textContent='Running local demo';timer=setInterval(()=>{n++;count.textContent=n;if(n>=max){clearInterval(timer);timer=null;status.textContent='Demo complete'}},delay*1000)};
+document.querySelector('#stop').onclick=()=>{if(timer)clearInterval(timer);timer=null;status.textContent='Stopped'};
+document.querySelector('#reset').onclick=()=>{if(timer)clearInterval(timer);timer=null;n=0;count.textContent='0';status.textContent='Stopped'};
+if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
